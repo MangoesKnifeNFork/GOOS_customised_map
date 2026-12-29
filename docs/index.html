@@ -127,6 +127,7 @@ input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(-
 #ptab .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .pager{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin-top:12px;font-size:14px;color:var(--muted)}
 .pager button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:6px 12px;min-height:38px;cursor:pointer}
+.pager-top{margin:0 0 10px}
 .pager button:disabled{opacity:.4;cursor:default}
 .fig.ts{aspect-ratio:auto;height:320px;background:transparent;border-radius:0;overflow:visible}
 .ts svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -248,8 +249,8 @@ input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(-
     <div><h2>Every platform on the map</h2><p id="tcount">Follows the map's status, type and country filters.</p></div>
     <input type="search" id="tq" placeholder="Search ref, country, programme, network, agency" aria-label="Search platforms">
   </div>
+  <div class="pager pager-top"><span class="tpage"></span><button class="tprev" type="button">Previous</button><button class="tnext" type="button">Next</button></div>
   <div class="scroll"><table id="ptab" class="stack"><thead><tr></tr></thead><tbody></tbody></table></div>
-  <div class="pager"><span id="tpage"></span><button id="tprev">Previous</button><button id="tnext">Next</button></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap types">
@@ -758,13 +759,15 @@ function renderTable(){
   }
   const scope = [state.status === 'all' ? 'all statuses' : stat(state.status).toLowerCase(), state.type === 'all' ? null : state.type, state.focus ? nice(state.focus) : null, tstate.q.trim() ? `matching “${tstate.q.trim()}”` : null].filter(Boolean);
   $('tcount').textContent = `${fmt(all.length)} platforms · ${scope.join(' · ')}. Follows the map's filters; click a column to sort.`;
-  $('tpage').textContent = all.length ? `${fmt(s + 1)}–${fmt(s + slice.length)} of ${fmt(all.length)}` : '';
-  $('tprev').disabled = tstate.page === 0; $('tnext').disabled = tstate.page >= pages - 1;
+  // page controls sit above the table, so they stay put whatever height each page of rows is
+  document.querySelectorAll('.tpage').forEach(e => e.textContent = all.length ? `${fmt(s + 1)}–${fmt(s + slice.length)} of ${fmt(all.length)}` : '');
+  document.querySelectorAll('.tprev').forEach(b => b.disabled = tstate.page === 0);
+  document.querySelectorAll('.tnext').forEach(b => b.disabled = tstate.page >= pages - 1);
 }
 let tqTimer = null;
 $('tq').addEventListener('input', e => { clearTimeout(tqTimer); tqTimer = setTimeout(() => { tstate.q = e.target.value; tstate.page = 0; renderTable(); snap(); }, 150); });
-$('tprev').addEventListener('click', () => { tstate.page--; renderTable(); });
-$('tnext').addEventListener('click', () => { tstate.page++; renderTable(); });
+document.querySelectorAll('.tprev').forEach(b => b.addEventListener('click', () => { tstate.page--; renderTable(); }));
+document.querySelectorAll('.tnext').forEach(b => b.addEventListener('click', () => { tstate.page++; renderTable(); }));
 
 const parseD = d3.utcParse('%Y-%m-%d'), fmtDay = d3.utcFormat('%-d %b %Y');
 const SERIES = [['op','Operational','var(--bar)'],['ina','Inactive','var(--c9)'],['clo','Closed','var(--c7)'],['pl','Registered, confirmed or probable','var(--c6)']];
