@@ -1,0 +1,749 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pacific Ocean Observing Platforms</title>
+<meta name="claude:search" content="An interactive map of ocean observing platforms registered with OceanOPS in the Pacific and ASEAN seas, coloured by programme country, date of last report, deployment date or platform type. Viewers filter by platform status and type, zoom to the ASEAN seas, and browse a searchable table. It reads like a hydrographic chart with a pale sea, plain land and plotted points, followed by ownership bars, a weekly reporting chart, definitions of terms and a guide to platform types.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a regional briefing for ocean-observing colleagues
+   IDEA a hydrographic chart: pale sea, plain land, every platform plotted where it last reported
+   PICTURE Pacific-centred map of platforms coloured by programme country or last-report date, ASEAN seas outlined
+   COLOUR chart-sea blue ground for the map, ink navy, hot pink accent for ASEAN-owned platforms
+   TYPE IBM Plex Sans for display and text
+   LAYOUT finding title + two figures + terms, full-width map with filters, two ownership panels, reporting chart, table, platform types; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1620);--ink:light-dark(#0e1e2e,#e6eef5);--muted:light-dark(#4d5e6e,#9fb0bf);--rule:light-dark(#d6dee5,#253545);--sea:light-dark(#dcebf4,#10283a);--land:light-dark(#f4f1e8,#22303b);--coast:light-dark(#b9c4cc,#3a4d5c);--panel:light-dark(#f5f8fa,#122130);--accent:light-dark(#e3127a,#ff4fa3);--bar:light-dark(#1d3f8f,#7aa7ff);
+--c0:light-dark(#1d3f8f,#7aa7ff);--c1:light-dark(#d97a00,#ffaa33);--c2:light-dark(#c42a3c,#ff6b7a);--c3:light-dark(#22835a,#4fd394);--c4:light-dark(#7d3596,#c88cff);--c5:light-dark(#6a7a10,#c3d64a);--c6:light-dark(#0b8794,#3fd0dc);--c7:light-dark(#7a5230,#d2a273);--c8:var(--accent);--c9:light-dark(#8b97a3,#6c7d8c);
+--d0:light-dark(#d73027,#ff5a4e);--d1:light-dark(#f2a51a,#ffc23d);--d2:light-dark(#9cc93b,#b5e06a);--d3:light-dark(#1a7f3c,#3ddc84)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,3.6vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;font-weight:700;max-width:28ch}
+.lede{color:var(--muted);margin:0;max-width:70ch}
+.figs{display:grid;grid-template-columns:repeat(2,max-content);gap:12px 48px;margin:22px 0 0;border-top:1px solid var(--rule);padding-top:16px}
+.figs b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.figs span{color:var(--muted);font-size:14px}
+.terms{margin:18px 0 0;border:1px solid var(--rule);border-radius:10px;background:var(--panel)}
+.terms summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px}
+.terms dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;margin:0;padding:0 16px 16px;font-size:14px}
+.terms dt{font-weight:600}
+.terms dd{margin:2px 0 0;color:var(--muted)}
+.terms .st{grid-column:1/-1}
+.terms .st ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 28px;margin:6px 0 0;padding:0;list-style:none}
+.terms .st b{color:var(--ink);font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:20px 0 10px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--ink);padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button small{color:var(--muted);font-size:12px;margin-left:5px;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.75}
+.seg button:focus-visible,.legend button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;min-height:40px;max-width:100%}
+label.l,.lab{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;min-height:36px;align-items:center}
+.legend button{font:inherit;font-size:14px;display:inline-flex;gap:7px;align-items:center;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:36px;cursor:pointer;white-space:nowrap}
+.legend button:hover{border-color:var(--muted)}
+.legend button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.legend .lg{color:var(--muted);font-size:14px;margin-right:2px}
+.legend .br{flex-basis:100%;height:0}
+.legend button:disabled{opacity:1}
+.legend small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.grad{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px;width:100%}
+.grad .ramp{flex:1 1 260px;max-width:520px}
+.grad .bar{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--d0),var(--d1),var(--d2),var(--d3))}
+.grad .ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;margin-top:3px;gap:8px}
+.grad .none{display:inline-flex;gap:7px;align-items:center;color:var(--muted)}
+.grad .none i{width:11px;height:11px;border-radius:50%;display:inline-block;background:var(--c9)}
+.fig{position:relative;aspect-ratio:16/8.4;min-height:300px;background:var(--sea);border-radius:10px;overflow:hidden;touch-action:pan-y}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:9px 11px;font-size:13px;line-height:1.4;max-width:300px;box-shadow:0 4px 14px rgb(0 0 0/.12)}
+.tip strong{font-size:14px;display:block}
+.tip div{overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.panel{background:var(--panel);border-radius:10px;padding:18px 18px 14px}
+.panel h2{font-size:19px;line-height:1.25;margin:0 0 4px;font-weight:600}
+.panel p{font-size:14px;color:var(--muted);margin:0 0 12px}
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:5px 10px;align-items:center;font-size:14px}
+.bars .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:11em}
+.bars .t{height:12px;background:color-mix(in srgb,var(--bar) 12%,transparent);border-radius:2px}
+.bars .t i{display:block;height:100%;background:var(--bar);border-radius:2px}
+.bars .t i.hot{background:var(--accent)}
+.bars .v{font-variant-numeric:tabular-nums;text-align:right}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;font-size:15px}
+.about h2,.types h2{font-size:19px;margin:0 0 8px}
+.about ul{padding-left:20px;margin:0}
+.about li{margin-bottom:6px}
+.about p{margin:0 0 10px}
+.types .intro{color:var(--muted);font-size:15px;margin:0 0 16px;max-width:70ch}
+.tgroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.tgroups section{background:var(--panel);border-radius:10px;padding:16px 18px}
+.tgroups h3{font-size:17px;margin:0 0 4px}
+.tgroups > section > p{font-size:14px;color:var(--muted);margin:0 0 10px}
+.tgroups dl{margin:0;font-size:14px}
+.tgroups dt{font-weight:600;margin-top:10px;display:flex;justify-content:space-between;gap:10px}
+.tgroups dt small{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tgroups dd{margin:2px 0 0;color:var(--muted)}
+.errs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.errs section{background:var(--panel);border-radius:10px;padding:16px 18px}
+.errs h3{font-size:17px;margin:0 0 6px}
+.errs ul{list-style:none;margin:0;padding:0;font-size:14px}
+.errs li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--rule)}
+.errs li:first-child{border-top:0}
+.errs li b{font-size:17px;font-weight:600;color:var(--accent);text-align:right;font-variant-numeric:tabular-nums}
+.errs li span{color:var(--muted)}
+@media(max-width:640px){.errs{grid-template-columns:minmax(0,1fr)}}
+.credit{border-top:1px solid var(--rule);margin-top:22px;padding-top:12px;font-size:13px;color:var(--muted)}
+a{color:inherit}
+.swatches{position:absolute;width:0;height:0;overflow:hidden}
+.tbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin:0 0 12px}
+.tbar h2{font-size:19px;margin:0 0 2px}
+.tbar p{font-size:14px;color:var(--muted);margin:0}
+input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;min-height:40px;width:min(100%,22em)}
+#ptab td{vertical-align:top}
+#ptab td.w{min-width:12em;max-width:22em}
+#ptab td.nw{white-space:nowrap}
+#ptab th button{font:inherit;font-weight:600;color:var(--muted);background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+#ptab th[aria-sort] button{color:var(--ink)}
+#ptab .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.pager{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin-top:12px;font-size:14px;color:var(--muted)}
+.pager button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:6px 12px;min-height:38px;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+.fig.ts{aspect-ratio:auto;height:320px;background:transparent;border-radius:0;overflow:visible}
+.ts svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ts svg text{font:13px "IBM Plex Sans",system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ts svg text.v{fill:var(--ink);font-weight:600}
+.key{display:inline-flex;gap:6px;align-items:center;margin-right:14px;white-space:nowrap}
+.key i{width:11px;height:11px;border-radius:2px;display:inline-block}
+@media(max-width:960px){.terms dl,.terms .st ul,.tgroups{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:640px){.grid,.about,.terms dl,.terms .st ul,.tgroups{grid-template-columns:minmax(0,1fr)}.fig{aspect-ratio:auto;height:62vw;min-height:280px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right;white-space:normal!important;max-width:none!important;min-width:0!important}.stack td::before{content:attr(data-l);color:var(--muted);text-align:left;flex:none}.pager{justify-content:space-between}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>The United States runs <span id="usShare">two-thirds</span> of the operational ocean observing platforms in the Pacific and ASEAN seas</h1>
+  <p class="lede">Every platform registered with OceanOPS whose last known position falls in the region. Of the operational ones, ASEAN members run <b id="aseanLede">…</b>, mostly tide gauges and coastal radar. Use the status filter to see platforms that are planned, inactive or closed.</p>
+  <div class="figs" id="figs"></div>
+
+  <details class="terms" open>
+    <summary>What the terms on the map mean</summary>
+    <dl>
+      <div><dt>Platform type</dt><dd>The kind of instrument, such as an Argo float, a drifting buoy or a tide gauge. Each type is described at the bottom of the page.</dd></div>
+      <div><dt>Country</dt><dd>The country of the programme that runs the platform, usually its funder or operator. It is not necessarily the country that deployed it or the one in whose waters it sits.</dd></div>
+      <div><dt>Programme</dt><dd>The national or institutional programme the platform belongs to in OceanOPS, for example "Argo UW" for floats run by the University of Washington's Argo group.</dd></div>
+      <div><dt>Networks</dt><dd>The GOOS observing networks, and their sub-networks, that count the platform, such as Argo, SOT (Ship Observations Team) and VOS (Voluntary Observing Ships). One platform is often listed in several.</dd></div>
+      <div><dt>Agencies</dt><dd>The organisations OceanOPS lists as operating, funding or supporting the platform. These often include foreign partners, so they can differ from the programme country.</dd></div>
+      <div><dt>Deployed</dt><dd>The deployment date OceanOPS records for the platform. For registered, confirmed and probable platforms it is the planned date, so it can be in the future. Placeholder dates of 1 January 1900, and impossible dates before 1800, are treated as unknown.</dd></div>
+      <div><dt>Last report</dt><dd>The date (UTC) of the most recent observation from the platform that reached OceanOPS. The point is drawn where that observation was made. A platform that has never reported is drawn at its recorded deployment position, and its last report shows as "None received". Many operational HF radars and tide gauges are like this because their data reaches users by other routes.</dd></div>
+      <div class="st"><dt>Status</dt><dd>OceanOPS sets each platform's status from its deployment records and from whether it is still sending data. Its definitions are:
+        <ul>
+          <li><b>Operational:</b> sending data, with observations distributed within the expected interval.</li>
+          <li><b>Inactive:</b> has stopped sending data for some time, but is not yet considered dead.</li>
+          <li><b>Closed:</b> has not sent data for a long time and is considered dead.</li>
+          <li><b>Registered:</b> deployment is certain and has been notified through OceanOPS, but planning is not finished.</li>
+          <li><b>Confirmed:</b> ready to deploy, with a ship assigned to carry it.</li>
+          <li><b>Probable:</b> may be deployed; only rough plans such as an approximate place and date are known.</li>
+        </ul></dd></div>
+    </dl>
+  </details>
+
+  <div class="controls">
+    <div class="lab">Status
+      <div class="seg" role="group" aria-label="Status" id="statusSeg">
+        <button data-v="OPERATIONAL" aria-pressed="true">Operational<small></small></button>
+        <button data-v="INACTIVE" aria-pressed="false">Inactive<small></small></button>
+        <button data-v="CLOSED" aria-pressed="false">Closed<small></small></button>
+        <button data-v="REGISTERED" aria-pressed="false">Registered<small></small></button>
+        <button data-v="CONFIRMED" aria-pressed="false">Confirmed<small></small></button>
+        <button data-v="PROBABLE" aria-pressed="false">Probable<small></small></button>
+        <button data-v="all" aria-pressed="false">All<small></small></button>
+      </div>
+    </div>
+    <label class="l" for="typeSel">Platform type <select id="typeSel"><option value="all">All types</option></select></label>
+  </div>
+  <div class="controls" style="margin-top:0">
+    <div class="lab">Map view
+      <div class="seg" role="group" aria-label="Map view" id="viewSeg">
+        <button data-v="region" aria-pressed="true">Whole region</button>
+        <button data-v="asean" aria-pressed="false">Zoom to ASEAN seas</button>
+      </div>
+    </div>
+    <div class="lab">Colour by
+      <div class="seg" role="group" aria-label="Colour points by" id="colourSeg">
+        <button data-v="country" aria-pressed="true">Programme country</button>
+        <button data-v="date" aria-pressed="false">Last report date</button>
+        <button data-v="depl" aria-pressed="false">Deployment date</button>
+        <button data-v="type" aria-pressed="false">Platform type</button>
+      </div>
+    </div>
+  </div>
+  <div class="legend" id="legend" aria-label="Map legend"></div>
+  <div class="fig" id="fig"><canvas id="cv"></canvas><div class="loading" id="loading">Loading platform data…</div><div class="tip" id="tip" hidden></div></div>
+  <p class="note" id="mapNote">Pink dashed outline: approximate ASEAN seas (92–142°E, 12°S–25°N). Hover or tap a point for details; click a country above to highlight it. Positions are each platform's last report, or its deployment position if it has never reported.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid">
+  <div class="panel"><h2>Who runs the region's platforms</h2><p>Platforms by programme country, for the current filter.</p><div class="bars" id="barsAll"></div></div>
+  <div class="panel"><h2>Who operates inside ASEAN seas</h2><p><span id="boxLine">Platforms inside the outlined box.</span> Pink bars are ASEAN members.</p><div class="bars" id="barsBox"></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="tbar">
+    <div><h2>When platforms last reported</h2><p id="tsSub">Platforms by the week of their last report, for the map's current filters.</p></div>
+    <div class="seg" role="group" aria-label="Vertical scale" id="tsSeg">
+      <button data-v="full" aria-pressed="true">Full scale</button>
+      <button data-v="zoom" aria-pressed="false">Zoom to older weeks</button>
+    </div>
+  </div>
+  <p class="note" style="margin:0 0 8px"><span class="key"><i style="background:var(--bar)"></i>Operational</span><span class="key"><i style="background:var(--c9)"></i>Inactive</span><span class="key"><i style="background:var(--c7)"></i>Closed</span><span class="key"><i style="background:var(--c6)"></i>Registered, confirmed or probable</span></p>
+  <div class="fig ts" id="tsFig"><svg id="ts" role="img" aria-label="Weekly count of platforms by date of last report"></svg><div class="tip" id="tsTip" hidden></div></div>
+  <p class="note" id="tsNote"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap about">
+  <div>
+    <h2>Read this before quoting the numbers</h2>
+    <ul>
+      <li><b>It covers GOOS platforms only.</b> OceanOPS tracks platforms in the Global Ocean Observing System networks, such as Argo floats, drifting buoys, moorings, ships of opportunity, registered tide gauges and HF radar. National coastal systems that are not registered with it are missing, so ASEAN members' own observing effort is understated.</li>
+      <li><b>"Runs" means programme country.</b> This is the country of the programme that operates the platform, usually the funder or operator. It is not necessarily the country that deployed it, and many platforms also list foreign partner agencies (shown on hover).</li>
+      <li><b>Each point is a snapshot.</b> Floats and drifters move, and each point is the platform's last reported position. A closed drifter is shown where it died, not along the path it measured.</li>
+      <li><b>Platforms with no position are left out.</b> <span id="noPos">Some platforms</span> have neither a reported nor a deployment position, so they cannot be placed in or out of the region. Most of them are closed or registered.</li>
+      <li><b>Regions are rectangles.</b> The region (60°S–60°N, 90°E eastward to 70°W) and the ASEAN box are latitude/longitude boxes, not exclusive economic zones.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Method</h2>
+    <p>The data were retrieved from the OceanOPS API (<a href="https://www.ocean-ops.org/api/1/">ocean-ops.org/api/1</a>) on 21 December 2026, for all six platform statuses and with no cut-off on how recently a platform reported. The page opens on operational platforms.</p>
+    <p>A Jupyter notebook downloads the data, and a short script turns the downloaded pages into this map's data file.</p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="tbar">
+    <div><h2>Every platform on the map</h2><p id="tcount">Follows the map's status, type and country filters.</p></div>
+    <input type="search" id="tq" placeholder="Search ref, country, programme, network, agency" aria-label="Search platforms">
+  </div>
+  <div class="scroll"><table id="ptab" class="stack"><thead><tr></tr></thead><tbody></tbody></table></div>
+  <div class="pager"><span id="tpage"></span><button id="tprev">Previous</button><button id="tnext">Next</button></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap types">
+  <h2>Types of platform</h2>
+  <p class="intro">The platform types OceanOPS records in the region, grouped by how they move and what carries them. The count beside each type follows the map's status filter.</p>
+  <div class="tgroups" id="tgroups"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap types">
+  <h2>Known errors and gaps in the data</h2>
+  <p class="intro">Problems found by checking the records against each other. Counts are for every platform in the region, across all statuses, and do not follow the map's filters. They are worked out from the data each time the page loads.</p>
+  <div class="errs" id="errs"></div>
+  <div class="credit">Data: OceanOPS (<a href="https://www.ocean-ops.org">www.ocean-ops.org</a>), WMO–IOC. Free for educational and non-commercial use with this acknowledgement; other uses require permission from OceanOPS. Coastlines: Natural Earth.</div>
+</div></section>
+
+<div class="swatches" id="sw"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+{
+const ASEAN = new Set(['Brunei Darussalam','Cambodia','Indonesia',"Lao People's Democratic Republic",'Laos','Malaysia','Myanmar','Philippines','Singapore','Thailand','Viet Nam','Vietnam','Timor-Leste']);
+const BOX = {w:92, e:142, s:-12, n:25};
+const NICE = {'Korea (Republic Of)':'South Korea','Russian Federation':'Russia'};
+const SL = {OPERATIONAL:'Operational', INACTIVE:'Inactive', CLOSED:'Closed', REGISTERED:'Registered', CONFIRMED:'Confirmed', PROBABLE:'Probable'};
+const PLANNED = new Set(['REGISTERED','CONFIRMED','PROBABLE']);
+const NO_POS = 13966; // platforms worldwide with no position at all (from build_platforms.py)
+const nice = c => NICE[c] || c;
+const stat = s => SL[s] || s || 'n/a';
+const fmt = d3.format(',');
+const $ = id => document.getElementById(id);
+const H = window.claude?.hot;
+const state = {status:'OPERATIONAL', type:'all', focus:null, view:'region', colour:'country'};
+let rows = [], land = null, cats = [], tcats = [], colors = {}, proj = null, pts = [], delaunay = null, shown = [], dateScale = null, ramp = null;
+
+const cv = $('cv'), fig = $('fig'), tip = $('tip');
+
+const TYPES = [
+  ['Drifting at the surface', 'Buoys that float freely and go wherever the currents take them, reporting by satellite.', [
+    ['SVP', 'A standard surface drifting buoy (Surface Velocity Program design). A drogue hanging about 15 m below makes it follow the near-surface current, and it measures sea surface temperature and often air pressure.'],
+    ['STOKES DRIFTER', 'A small drifter without a deep drogue, used to track the very top of the ocean, where waves push floating material along.'],
+    ['DWS', 'A drifting buoy that measures waves, reporting directional wave spectra.'],
+    ['DB CARBON', 'A drifting buoy fitted with sensors for carbon dioxide in surface water.'],
+    ['Ice Buoy', 'A buoy placed on sea ice that tracks the ice drift and measures weather.']]],
+  ['Profiling floats and gliders', 'Robots that move up and down through the water column to measure temperature, salinity and often other properties below the surface.', [
+    ['Float', 'An Argo profiling float. It drifts at about 1,000 m and, roughly every 10 days, dives to 2,000 m and rises to the surface measuring a profile, then sends the data by satellite.'],
+    ['Float Deep', 'A Deep Argo float that profiles to 4,000–6,000 m, reaching the deep ocean that standard floats miss.'],
+    ['Float Coastal', 'A profiling float used in shallower, coastal water.'],
+    ['Underwater Glider', 'A winged vehicle that glides in a sawtooth path by changing its buoyancy, steered along a chosen track for weeks to months.']]],
+  ['Moorings and fixed stations', 'Instruments held in one place by an anchor or a structure, giving long records at a single site.', [
+    ['Tropical Moored Buoy', 'A deep-ocean mooring in the tropical arrays (such as TAO/TRITON in the Pacific), measuring weather at the surface and temperature down the line below. They track El Niño.'],
+    ['Meteorological Moored Buoy', 'An anchored buoy that measures weather at sea, often near coasts for forecasting.'],
+    ['Wave Moored Buoy', 'An anchored buoy that measures wave height, period and direction.'],
+    ['Subsurface Moored Buoy', 'A mooring kept wholly below the surface, with instruments along its line.'],
+    ['Tsunameter Buoy', 'A sea-floor pressure sensor that detects passing tsunami waves, with a surface buoy that relays the alert by satellite.'],
+    ['pCO2', 'A platform measuring the partial pressure of carbon dioxide in surface seawater, which shows whether the ocean is taking up or giving off CO2.'],
+    ['Fixed Station', 'A fixed observing site, such as an instrumented structure or coastal station.'],
+    ['Benthic Lander', 'A frame set down on the sea floor carrying instruments that measure conditions at the bottom.'],
+    ['Subsea Cable Observing System', 'Sensors built into an undersea telecommunications cable, measuring temperature, pressure or ground motion along its route.']]],
+  ['Ships', 'Merchant, research and fishing vessels that take measurements as they work. The point is where the ship last reported.', [
+    ['VOS Manual Weather Station', 'A Voluntary Observing Ship whose crew report weather observations by hand.'],
+    ['VOS Automatic Weather Station', 'A Voluntary Observing Ship with an automatic weather station.'],
+    ['XBT', 'A ship that drops expendable bathythermographs, probes that measure temperature as they fall and are not recovered, along repeated routes.'],
+    ['TSG', 'A ship running a thermosalinograph, which measures surface temperature and salinity continuously from water pumped aboard.'],
+    ['ASAP DIS', 'A ship in the Automated Shipboard Aerological Programme, which launches weather balloons (radiosondes) at sea. OceanOPS records two kinds of ASAP installation.'],
+    ['ASAP INT', 'The other kind of ASAP installation for launching radiosondes from ships.'],
+    ['Generic Fishing Vessel Probe', 'Sensors carried by fishing vessels or their gear, measuring the water as they fish.'],
+    ['Mobile Fishing Vessel Probes', 'Sensors on fishing gear that moves with the vessel.'],
+    ['Fixed Fishing Vessels Probes', 'Sensors on fishing gear left in place, such as pots or set nets.']]],
+  ['Coastal systems', 'Shore-based instruments that watch the coast and nearby sea.', [
+    ['Tide Gauge', 'A coastal station measuring sea level, used for tides, storm surges, tsunami warning and long-term sea-level rise.'],
+    ['HF Radar', 'A shore-based radar that maps surface currents over tens to hundreds of kilometres of sea from how radio waves bounce off waves.']]],
+  ['Uncrewed vehicles and animals', 'Other moving platforms.', [
+    ['SailDrone', 'A wind- and solar-powered uncrewed sailing boat measuring weather and the sea surface on long missions.'],
+    ['Uncrewed Surface Vehicle', 'An uncrewed boat, remotely piloted or autonomous, carrying ocean and weather sensors.'],
+    ['Tagged animal', 'A marine animal, such as a seal, carrying a small sensor tag that measures temperature and salinity as it dives.']]]
+];
+const DESCRIBED = new Set(TYPES.flatMap(g => g[2].map(t => t[0])));
+
+function readColors(){
+  const sw = $('sw');
+  const extra = ['--sea','--land','--coast','--accent','--bg','--d0','--d1','--d2','--d3','--c9'];
+  sw.innerHTML = cats.map((c,i) => `<span style="color:var(--c${i})"></span>`).join('') + extra.map(v => `<span style="color:var(${v})"></span>`).join('');
+  const s = [...sw.children].map(e => getComputedStyle(e).color);
+  cats.forEach((c,i) => colors[c] = s[i]);
+  const k = cats.length;
+  [colors._sea, colors._land, colors._coast, colors._accent, colors._bg] = s.slice(k, k + 5);
+  ramp = d3.interpolateRgbBasis(s.slice(k + 5, k + 9));
+  colors._none = s[k + 9];
+  colors._idx = s.slice(0, 10);  // the ten series colours --c0..--c9, reused for platform types
+}
+
+function filtered(){
+  return rows.filter(r => (state.status === 'all' || r.status === state.status) && (state.type === 'all' || r.type === state.type));
+}
+
+const isDateMode = () => state.colour === 'date' || state.colour === 'depl';
+const dkey = () => state.colour === 'depl' ? 'deplD' : 'lastD';  // which date the gradient uses
+function setDateScale(f){
+  const k = dkey();
+  const t = f.filter(r => r[k]).map(r => +r[k]).sort(d3.ascending);
+  if (!t.length){ dateScale = null; return; }
+  let lo = d3.quantileSorted(t, .02), hi = t[t.length - 1];
+  if (hi - lo < 864e5) lo = hi - 864e5 * 7;
+  dateScale = d3.scaleTime([new Date(lo), new Date(hi)], [0, 1]).clamp(true);
+}
+const pointColour = r => isDateMode() ? (r[dkey()] && dateScale ? ramp(dateScale(r[dkey()])) : colors._none)
+  : state.colour === 'type' ? colors._idx[r.tcat] : colors[r.cat];
+
+function draw(){
+  if (!land) return;
+  const W = fig.clientWidth, H_ = fig.clientHeight, dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H_ * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const zoom = state.view === 'asean';
+  const outline = {type:'MultiPoint', coordinates:[]};
+  if (zoom){ for (let lon = BOX.w - 3; lon <= BOX.e + 3; lon += 1) outline.coordinates.push([lon, BOX.s - 3], [lon, BOX.n + 3]); }
+  else { for (let lon = 88; lon <= 292; lon += 4) outline.coordinates.push([lon,-62],[lon,62]); }
+  proj = d3.geoNaturalEarth1().rotate([zoom ? -117 : -170, 0]).fitExtent([[6,6],[W-6,H_-6]], outline);
+  const path = d3.geoPath(proj, ctx);
+  ctx.fillStyle = colors._sea; ctx.fillRect(0,0,W,H_);
+  ctx.beginPath(); path(d3.geoGraticule().step(zoom ? [10,10] : [30,30])()); ctx.strokeStyle = colors._coast; ctx.globalAlpha = .35; ctx.lineWidth = .6; ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.beginPath(); path(land); ctx.fillStyle = colors._land; ctx.fill(); ctx.strokeStyle = colors._coast; ctx.lineWidth = .7; ctx.stroke();
+  const ring = []; for (let x = BOX.w; x <= BOX.e; x++) ring.push([x,BOX.s]); for (let x = BOX.e; x >= BOX.w; x--) ring.push([x,BOX.n]); ring.push([BOX.w,BOX.s]);
+  ctx.beginPath(); path({type:'LineString', coordinates:ring}); ctx.setLineDash([5,4]); ctx.strokeStyle = colors._accent; ctx.lineWidth = 1.4; ctx.stroke(); ctx.setLineDash([]);
+
+  shown = filtered();
+  setDateScale(shown);
+  pts = shown.map(r => { const p = proj([r.lon, r.lat]); return p && p[0] > -10 && p[0] < W + 10 && p[1] > -10 && p[1] < H_ + 10 ? p : null; });
+  const r0 = (W < 600 ? 1.9 : 2.6) * (zoom ? 1.35 : 1);
+  const byDate = isDateMode(), byCountry = state.colour === 'country', dk = dkey();
+  const order = shown.map((r,i) => i).sort(byDate
+    ? (a,b) => (shown[a][dk] || 0) - (shown[b][dk] || 0)
+    : byCountry ? (a,b) => (shown[a].cat === 'ASEAN members') - (shown[b].cat === 'ASEAN members') || (state.focus ? (shown[a].cat === state.focus) - (shown[b].cat === state.focus) : 0)
+    : (a,b) => shown[b].tcat - shown[a].tcat);  // type mode: rarer types drawn on top
+  for (const i of order){
+    const r = shown[i], p = pts[i]; if (!p) continue;
+    const dim = state.focus && r.cat !== state.focus, hot = byCountry && r.cat === 'ASEAN members';
+    if (!byCountry && dim){ pts[i] = null; continue; }  // in date and type modes a chosen country filters the map, so others are hidden (and not hoverable)
+    ctx.beginPath(); ctx.arc(p[0], p[1], hot && !dim ? r0 + 2 : r0, 0, 7);
+    ctx.globalAlpha = dim ? .12 : (r.status === 'OPERATIONAL' ? .85 : .5);
+    ctx.fillStyle = dim ? colors['Other'] : pointColour(r); ctx.fill();
+    if (hot && !dim){ ctx.globalAlpha = 1; ctx.lineWidth = 1.2; ctx.strokeStyle = colors._bg; ctx.stroke(); }
+    if (dim) pts[i] = null;  // faded points are background only: no hover details
+  }
+  ctx.globalAlpha = 1;
+  const valid = pts.map((p,i) => [p,i]).filter(d => d[0]);
+  delaunay = { d: d3.Delaunay.from(valid, d => d[0][0], d => d[0][1]), idx: valid.map(d => d[1]) };
+  legend(shown);
+}
+
+function line(label, val){ const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = label + ': '; d.append(b, document.createTextNode(val || 'n/a')); return d; }
+function showTip(ev){
+  if (!delaunay || !delaunay.idx.length) return;
+  const rect = fig.getBoundingClientRect(), x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+  const k = delaunay.d.find(x, y); const i = delaunay.idx[k]; if (i == null) { tip.hidden = true; return; }
+  const p = pts[i]; if (!p || Math.hypot(p[0]-x, p[1]-y) > 14) { tip.hidden = true; return; }
+  const r = shown[i];
+  const t = document.createElement('strong'); t.textContent = `${r.type} ${r.ref}`;
+  tip.replaceChildren(t, line('Country', nice(r.country)), line('Programme', r.programme), line('Networks', r.networks), line('Agencies', r.agencies), line('Status', stat(r.status)), line('Deployed', (r.depl || 'n/a') + (r.deplBad === 'placeholder' ? ' (placeholder, real date unknown)' : r.deplBad ? ' (impossible date)' : '') + (r.pos === 'deployment' ? ` at ${r.lat.toFixed(2)}, ${r.lon.toFixed(2)}` : '')), line('Last report', r.pos === 'deployment' ? 'None received' : `${r.last || 'n/a'} at ${r.lat.toFixed(2)}, ${r.lon.toFixed(2)}`));
+  tip.hidden = false;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.min(Math.max(4, p[0] + 12), rect.width - tw - 4) + 'px';
+  tip.style.top = (p[1] + 12 + th > rect.height ? Math.max(4, p[1] - th - 12) : p[1] + 12) + 'px';
+}
+
+function bars(el, entries, total, hotFn){
+  const max = d3.max(entries, d => d[1]) || 1;
+  el.innerHTML = '';
+  if (!entries.length){ const s = document.createElement('span'); s.textContent = 'None for this filter.'; s.style.gridColumn = '1/-1'; el.append(s); return; }
+  for (const [name, n] of entries){
+    const a = document.createElement('span'); a.className = 'n'; a.textContent = nice(name); a.title = name;
+    const t = document.createElement('span'); t.className = 't'; const i = document.createElement('i'); i.style.width = (100*n/max) + '%'; if (hotFn && hotFn(name)) i.className = 'hot'; t.append(i);
+    const v = document.createElement('span'); v.className = 'v'; v.textContent = `${fmt(n)} · ${Math.round(100*n/total)}%`;
+    el.append(a, t, v);
+  }
+}
+function top(list, key, n){
+  const m = d3.rollups(list, v => v.length, key).sort((a,b) => b[1]-a[1]);
+  if (m.length <= n) return m;
+  const rest = m.slice(n-1).reduce((s,d) => s + d[1], 0);
+  return [...m.slice(0, n-1), [`${m.length - n + 1} other countries`, rest]];
+}
+
+function panels(){
+  const f = filtered(), inBox = f.filter(r => r.box);
+  $('figs').innerHTML = '';
+  const fig_ = (v, l) => { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = v; const s = document.createElement('span'); s.textContent = l; d.append(b, s); $('figs').append(d); };
+  fig_(fmt(f.length), 'platforms shown');
+  fig_(fmt(new Set(f.map(r => r.country)).size), 'countries');
+  bars($('barsAll'), top(f, r => r.country, 12), f.length || 1);
+  bars($('barsBox'), top(inBox, r => r.country, 12), inBox.length || 1, n => ASEAN.has(n));
+  $('boxLine').textContent = `${fmt(inBox.length)} platforms are inside the outlined box, and ${fmt(inBox.filter(r => r.asean).length)} of them belong to ASEAN members.`;
+  const tc = d3.rollup(f, v => v.length, r => r.type);
+  $('tgroups').innerHTML = '';
+  const groups = TYPES.map(g => [g[0], g[1], g[2].filter(t => typeCounts.has(t[0]))]);
+  const other = [...typeCounts.keys()].filter(t => !DESCRIBED.has(t));
+  if (other.length) groups.push(['Other', 'Types without a description here.', other.map(t => [t, 'An OceanOPS platform type.'])]);
+  for (const [name, intro, list] of groups){
+    if (!list.length) continue;
+    const sec = document.createElement('section');
+    const h = document.createElement('h3'); h.textContent = name;
+    const p = document.createElement('p'); p.textContent = intro;
+    const dl = document.createElement('dl');
+    for (const [t, d] of list){
+      const dt = document.createElement('dt'); dt.textContent = t;
+      const sm = document.createElement('small'); sm.textContent = fmt(tc.get(t) || 0); dt.append(sm);
+      const dd = document.createElement('dd'); dd.textContent = d;
+      dl.append(dt, dd);
+    }
+    sec.append(h, p, dl); $('tgroups').append(sec);
+  }
+}
+
+const fmtShort = (a, b) => d3.utcFormat(b - a > 3 * 365 * 864e5 ? '%Y' : b - a > 120 * 864e5 ? '%b %Y' : '%-d %b %Y');
+function legend(f){
+  const el = $('legend'); el.innerHTML = '';
+  if (isDateMode()){
+    const depl = state.colour === 'depl';
+    el.setAttribute('aria-label', depl ? 'Colour scale for deployment date' : 'Colour scale for last report date');
+    const g = document.createElement('div'); g.className = 'grad';
+    const lab = document.createElement('span'); lab.textContent = depl ? 'Deployed' : 'Last report'; lab.style.color = 'var(--muted)';
+    const rp = document.createElement('div'); rp.className = 'ramp';
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const ticks = document.createElement('div'); ticks.className = 'ticks';
+    if (dateScale){
+      const [a, b] = dateScale.domain(), ff = fmtShort(+a, +b);
+      for (const d of [a, new Date((+a + +b) / 2), b]){ const s = document.createElement('span'); s.textContent = ff(d); ticks.append(s); }
+      ticks.firstChild.textContent = '≤ ' + ticks.firstChild.textContent;
+    }
+    const dk = dkey(), first = d3.min(f, r => r[dk]);
+    rp.append(bar, ticks);
+    const none = f.filter(r => !r[dkey()]).length;
+    const n = document.createElement('span'); n.className = 'none'; const i = document.createElement('i'); n.append(i, document.createTextNode(`${depl ? 'No valid deployment date' : 'None received'} ${fmt(none)}`));
+    const ea = document.createElement('span'); ea.className = 'none'; ea.textContent = first ? `Earliest: ${fmtDay(first)}` : '';
+    g.append(lab, rp, ea, n); el.append(g);
+  } else if (state.colour === 'type'){
+    el.setAttribute('aria-label', 'Platform type colours and country filter');
+    const tc = d3.rollup(rows.filter(r => state.status === 'all' || r.status === state.status), v => v.length, r => r.tcat);
+    const lg = document.createElement('span'); lg.className = 'lg'; lg.textContent = 'Type'; el.append(lg);
+    tcats.forEach((t, k) => {
+      const b = document.createElement('button');
+      const isOther = k === tcats.length - 1;
+      b.setAttribute('aria-pressed', String(!isOther && state.type === t));
+      const i = document.createElement('i'); i.style.background = colors._idx[k];
+      const s = document.createElement('small'); s.textContent = fmt(tc.get(k) || 0);
+      b.append(i, document.createTextNode(t), s);
+      if (isOther) { b.disabled = true; b.title = 'Pick one of these types from the Platform type list above'; b.style.cursor = 'default'; }
+      else b.onclick = () => { state.type = state.type === t ? 'all' : t; $('typeSel').value = state.type; update(); };
+      el.append(b);
+    });
+    const br = document.createElement('span'); br.className = 'br'; el.append(br);
+    const lc = document.createElement('span'); lc.className = 'lg'; lc.textContent = 'Country'; el.append(lc);
+  } else el.setAttribute('aria-label', 'Programme country, click to highlight');
+  const byDate = state.colour !== 'country';
+  const counts = d3.rollup(f, v => v.length, r => r.cat);
+  for (const c of cats){
+    const b = document.createElement('button'); b.setAttribute('aria-pressed', String(state.focus === c));
+    const s = document.createElement('small'); s.textContent = fmt(counts.get(c) || 0);
+    if (byDate) b.append(document.createTextNode(nice(c)), s);  // no country colour dot: points are coloured by date or type here
+    else { const i = document.createElement('i'); i.style.background = colors[c]; b.append(i, document.createTextNode(nice(c)), s); }
+    b.onclick = () => { state.focus = state.focus === c ? null : c; tstate.page = 0; draw(); renderTable(); drawTS(); snap(); };
+    el.append(b);
+  }
+}
+function mapNote(){
+  const zoom = state.view === 'asean' ? ' The view is zoomed to the ASEAN box; points outside it are off the map but still counted.' : '';
+  $('mapNote').textContent = state.colour === 'depl'
+    ? `Colour shows when each platform was deployed, from the oldest 2% of dates for this filter (red; anything older is red too) to the newest (green). For registered, confirmed and probable platforms this is the planned date, which can be in the future. Placeholder dates (1 January 1900) and impossible ones (before 1800) are treated as unknown, so those points are grey with the few that have no date. The earliest valid date is shown beside the scale. The list of known errors is at the bottom of the page. Click a country below the scale to show only its platforms, and click it again to show all.${zoom}`
+    : state.colour === 'date'
+    ? `Colour shows when each platform last reported, from the oldest 2% of dates for this filter (red; anything older is red too, back to the earliest date shown beside the scale) to the newest (green). The scale adjusts to the status filter. Grey points have no report received by OceanOPS and sit at their deployment position. Click a country below the scale to show only its platforms, and click it again to show all.${zoom}`
+    : state.colour === 'type'
+    ? `Colour shows the platform type. The nine most common types among operational platforms have their own colours; the rest share the grey "Other types" colour. Click a type to show only that type (the same as the Platform type list), and click a country to show only its platforms. Click either again to show all. The descriptions of every type are at the bottom of the page.${zoom}`
+    : `Pink dashed outline: approximate ASEAN seas (92–142°E, 12°S–25°N). Hover or tap a point for details; click a country above to highlight it. Positions are each platform's last report, or its deployment position if it has never reported.${zoom}`;
+}
+
+const COLS = [['ref','Ref','nw'],['type','Type','nw'],['country','Country','nw'],['programme','Programme','w'],['networks','Networks','w'],['status','Status','nw'],['last','Last report','nw'],['lat','Lat','num nw'],['lon','Lon','num nw'],['box','ASEAN seas','nw']];
+const tstate = {q:'', key:'country', dir:1, page:0}, PER = 50;
+function tableRows(){
+  let f = filtered();
+  if (state.focus) f = f.filter(r => r.cat === state.focus);
+  const q = tstate.q.trim().toLowerCase();
+  if (q) f = f.filter(r => [r.ref, r.type, r.country, nice(r.country), r.programme, r.networks, r.agencies].some(v => v && String(v).toLowerCase().includes(q)));
+  const k = tstate.key, d = tstate.dir;
+  return f.slice().sort((a,b) => {
+    const x = a[k], y = b[k];
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    const c = typeof x === 'number' || typeof x === 'boolean' ? (x - y) : String(x).localeCompare(String(y));
+    return c * d || String(a.ref).localeCompare(String(b.ref));
+  });
+}
+function cellText(r, k){
+  if (k === 'country') return nice(r.country);
+  if (k === 'status') return stat(r.status);
+  if (k === 'last') return r.last || (r.pos === 'deployment' ? 'Never (deployment position)' : 'n/a');
+  if (k === 'lat' || k === 'lon') return r[k].toFixed(2);
+  if (k === 'box') return r.box ? 'Yes' : 'No';
+  return r[k] || 'n/a';
+}
+function renderHead(){
+  const tr = $('ptab').tHead.rows[0]; tr.innerHTML = '';
+  for (const [k, label, cls] of COLS){
+    const th = document.createElement('th'); if (cls.includes('num')) th.className = 'num';
+    if (tstate.key === k) th.setAttribute('aria-sort', tstate.dir > 0 ? 'ascending' : 'descending');
+    const b = document.createElement('button'); b.textContent = label + (tstate.key === k ? (tstate.dir > 0 ? ' ▲' : ' ▼') : '');
+    b.onclick = () => { tstate.dir = tstate.key === k ? -tstate.dir : 1; tstate.key = k; tstate.page = 0; renderTable(); };
+    th.append(b); tr.append(th);
+  }
+}
+function renderTable(){
+  renderHead();
+  const all = tableRows(), pages = Math.max(1, Math.ceil(all.length / PER));
+  tstate.page = Math.min(tstate.page, pages - 1);
+  const s = tstate.page * PER, slice = all.slice(s, s + PER);
+  const tb = $('ptab').tBodies[0]; tb.innerHTML = '';
+  if (!slice.length){ const td = tb.insertRow().insertCell(); td.colSpan = COLS.length; td.textContent = 'No platforms match this filter and search.'; }
+  for (const r of slice){
+    const tr = tb.insertRow();
+    for (const [k, label, cls] of COLS){
+      const td = tr.insertCell(); td.className = cls; td.dataset.l = label;
+      if (k === 'country'){ const i = document.createElement('i'); i.className = 'dot'; i.style.background = colors[r.cat]; td.append(i); }
+      td.append(document.createTextNode(cellText(r, k)));
+    }
+  }
+  const scope = [state.status === 'all' ? 'all statuses' : stat(state.status).toLowerCase(), state.type === 'all' ? null : state.type, state.focus ? nice(state.focus) : null, tstate.q.trim() ? `matching “${tstate.q.trim()}”` : null].filter(Boolean);
+  $('tcount').textContent = `${fmt(all.length)} platforms · ${scope.join(' · ')}. Follows the map's filters; click a column to sort.`;
+  $('tpage').textContent = all.length ? `${fmt(s + 1)}–${fmt(s + slice.length)} of ${fmt(all.length)}` : '';
+  $('tprev').disabled = tstate.page === 0; $('tnext').disabled = tstate.page >= pages - 1;
+}
+let tqTimer = null;
+$('tq').addEventListener('input', e => { clearTimeout(tqTimer); tqTimer = setTimeout(() => { tstate.q = e.target.value; tstate.page = 0; renderTable(); snap(); }, 150); });
+$('tprev').addEventListener('click', () => { tstate.page--; renderTable(); });
+$('tnext').addEventListener('click', () => { tstate.page++; renderTable(); });
+
+const parseD = d3.utcParse('%Y-%m-%d'), fmtDay = d3.utcFormat('%-d %b %Y');
+const SERIES = [['op','Operational','var(--bar)'],['ina','Inactive','var(--c9)'],['clo','Closed','var(--c7)'],['pl','Registered, confirmed or probable','var(--c6)']];
+const seriesOf = s => s === 'OPERATIONAL' ? 'op' : s === 'INACTIVE' ? 'ina' : s === 'CLOSED' ? 'clo' : 'pl';
+const tsState = {zoom:false};
+let END = null, tsBins = [], tsX = null;
+function drawTS(){
+  if (!END) return;
+  const box = $('tsFig'), svg = $('ts'), W = box.clientWidth, H_ = box.clientHeight;
+  let f = filtered(); if (state.focus) f = f.filter(r => r.cat === state.focus);
+  const lastWeek = d3.utcMonday.floor(END), first = d3.utcMonday.offset(lastWeek, -52);
+  const weeks = d3.utcMonday.range(first, d3.utcMonday.offset(lastWeek, 1));
+  const idx = new Map(weeks.map((w,i) => [+w, i]));
+  tsBins = weeks.map(w => ({w, op:0, ina:0, clo:0, pl:0}));
+  let none = 0, earlier = 0, recent = 0;
+  const weekAgo = d3.utcDay.offset(END, -7);
+  for (const r of f){
+    if (!r.lastD){ none++; continue; }
+    if (r.lastD > weekAgo) recent++;
+    const i = idx.get(+d3.utcMonday.floor(r.lastD));
+    if (i == null){ earlier++; continue; }
+    tsBins[i][seriesOf(r.status)]++;
+  }
+  const dated = f.length - none;
+  $('tsSub').textContent = dated ? `${Math.round(100*recent/dated)}% of the ${fmt(dated)} platforms with a report date last reported in the final week before retrieval.` : 'No platforms with a report date for this filter.';
+  $('tsNote').textContent = `Each bar counts platforms whose last report fell in that week (weeks start Monday). The final week runs only to ${fmtDay(END)}, the retrieval date. Not shown: ${fmt(none)} platform${none === 1 ? '' : 's'} that never reported` + (earlier ? ` and ${fmt(earlier)} whose last report was before ${fmtDay(first)}.` : '.');
+  const tot = tsBins.map(b => b.op + b.ina + b.clo + b.pl), sorted = [...tot].sort((a,b) => b - a);
+  const ymax = tsState.zoom ? Math.max(5, Math.ceil((sorted[3] || 1) * 1.25)) : Math.max(1, sorted[0]);
+  const m = {t:24, r:8, b:28, l:46};
+  tsX = d3.scaleBand(weeks.map(w => +w), [m.l, W - m.r]).padding(.18);
+  const y = d3.scaleLinear([0, ymax], [H_ - m.b, m.t]).nice();
+  const ytop = y.domain()[1];
+  let s = '';
+  for (const t of y.ticks(4)){ const yy = y(t); s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${yy + 4}" text-anchor="end">${fmt(t)}</text>`; }
+  const months = d3.utcMonth.range(d3.utcMonth.ceil(first), d3.utcDay.offset(END, 1));
+  const step = W < 520 ? 3 : W < 800 ? 2 : 1;
+  months.forEach((mo, i) => { if (i % step) return; const x = tsX(+d3.utcMonday.floor(mo)) ?? m.l; s += `<line x1="${x}" x2="${x}" y1="${H_ - m.b}" y2="${H_ - m.b + 5}" stroke="var(--muted)"/><text x="${x}" y="${H_ - 8}">${d3.utcFormat(mo.getUTCMonth() === 0 || i === 0 ? '%b %Y' : '%b')(mo)}</text>`; });
+  const bw = tsX.bandwidth();
+  tsBins.forEach((b, i) => {
+    const x = tsX(+b.w); let base = 0;
+    for (const [k, , col] of [...SERIES].reverse()){
+      const v = Math.min(b[k], ytop - base); if (v <= 0) continue;
+      s += `<rect x="${x}" width="${bw}" y="${y(base + v)}" height="${y(base) - y(base + v)}" fill="${col}"/>`;
+      base += v;
+    }
+    if (tot[i] > ytop) s += `<line x1="${x - 2}" x2="${x + bw + 2}" y1="${m.t + 4}" y2="${m.t}" stroke="var(--bg)" stroke-width="3"/><text class="v" x="${Math.min(x + bw, W - m.r)}" y="${m.t - 8}" text-anchor="end">${fmt(tot[i])}</text>`;
+  });
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/>`;
+  svg.innerHTML = s;
+}
+function tsTip(ev){
+  if (!tsX) return;
+  const rect = $('tsFig').getBoundingClientRect(), px = ev.clientX - rect.left, tip2 = $('tsTip');
+  const i = Math.floor((px - tsX.range()[0] - tsX.step() * tsX.paddingOuter()) / tsX.step());
+  const b = tsBins[i]; if (!b){ tip2.hidden = true; return; }
+  const end = d3.utcDay.offset(b.w, 6), partial = end > END;
+  const t = document.createElement('strong'); t.textContent = `Week of ${fmtDay(b.w)}${partial ? ' (to ' + fmtDay(END) + ')' : ''}`;
+  tip2.replaceChildren(t, ...SERIES.filter(([k]) => b[k]).map(([k, l]) => line(l, fmt(b[k]))), line('Total', fmt(b.op + b.ina + b.clo + b.pl)));
+  tip2.hidden = false;
+  const tw = tip2.offsetWidth, x = tsX(+b.w) + tsX.bandwidth() / 2;
+  tip2.style.left = Math.min(Math.max(4, x + 10), rect.width - tw - 4) + 'px';
+  tip2.style.top = '28px';
+}
+$('tsFig').addEventListener('pointermove', tsTip);
+$('tsFig').addEventListener('pointerdown', tsTip);
+$('tsFig').addEventListener('pointerleave', () => $('tsTip').hidden = true);
+$('tsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tsState.zoom = b.dataset.v === 'zoom'; [...$('tsSeg').children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); drawTS(); });
+const tsRo = new ResizeObserver(() => drawTS()); tsRo.observe($('tsFig'));
+
+function renderErrors(){
+  const R = rows, n = f => R.filter(f).length, DAY = 864e5;
+  const planned = r => PLANNED.has(r.status);
+  const byType = list => d3.rollups(list, v => v.length, r => r.type).sort((a,b) => b[1]-a[1]).map(([t,k]) => `${fmt(k)} ${t}`).join(', ');
+  const opNoRep = R.filter(r => r.status === 'OPERATIONAL' && !r.last);
+  const ph = R.filter(r => r.deplBad === 'placeholder');
+  const groups = [
+    ['Dates', [
+      [ph.length, `deployment dates of 1 January 1900, a placeholder for an unknown date (${byType(ph)}). HF radar did not exist in 1900. The page treats these as having no valid deployment date.`],
+      [n(r => r.deplBad === 'impossible'), 'deployment dates before 1800, such as the year 0026, which are typing errors. The page also treats these as having no valid date.'],
+      [n(r => r.deplD && r.lastD && r.deplD > r.lastD), 'platforms deployed after their last report, which is impossible, so one of the two dates is wrong.'],
+      [n(r => !planned(r) && r.deplD && r.deplD > END), `platforms that are not planned but have a deployment date after the retrieval date (${fmtDay(END)}).`],
+      [n(r => r.deplD && r.depl.slice(5) === '01-01'), 'deployment dates on 1 January. Some are real, but many probably mean only the year is known, so treat these as accurate to the year.'],
+      [n(r => !r.depl), 'platforms with no deployment date at all.']]],
+    ['Status', [
+      [opNoRep.length, `operational platforms with no report received by OceanOPS (${byType(opNoRep)}). Their data reaches users by other routes, so a last report of "None received" means OceanOPS has none, not that the platform is silent. They are grey when colouring by last report and missing from the weekly chart.`],
+      [n(r => r.status === 'OPERATIONAL' && r.lastD && END - r.lastD > 30 * DAY), 'operational platforms whose last report is more than 30 days before retrieval, so their status may be out of date.'],
+      [n(r => r.status === 'CLOSED' && r.lastD && END - r.lastD <= 7 * DAY), 'closed platforms that reported in the final week before retrieval, which contradicts "considered dead".'],
+      [n(r => planned(r) && r.last), 'registered, confirmed or probable platforms that already have a report. They have probably been deployed without their status being updated.']]],
+    ['Position', [
+      [NO_POS, 'platforms worldwide with no position at all. They are left out of the map because they cannot be placed in or out of the region; most are closed or registered, so those statuses are undercounted.'],
+      [n(r => r.pos === 'deployment'), 'platforms drawn at their deployment position because OceanOPS has no report from them. For planned platforms this is the intended position.'],
+      [n(r => Number.isInteger(r.lat) && Number.isInteger(r.lon)), 'positions given in whole degrees. Some may be exact, but many are probably rounded and could be up to about 80 km out.']]],
+    ['Attribution and labels', [
+      [n(r => r.country === 'Unknown'), 'platforms with no programme country, labelled "Unknown".'],
+      [n(r => !r.agencies), 'platforms with no agencies listed.'],
+      [null, 'The type codes DWS, DB CARBON, ASAP DIS and ASAP INT are not explained in the data, so their descriptions above are best interpretations.'],
+      [null, 'Network names overlap: every Argo float is listed under Argo, ARGO_GLOBAL and ARGO_GLOBAL_CORE_MISSION, and many also under ARGO_CORE. Count platforms within one network, never by adding networks together.']]]
+  ];
+  const box = $('errs'); box.innerHTML = '';
+  for (const [name, items] of groups){
+    const sec = document.createElement('section');
+    const h = document.createElement('h3'); h.textContent = name; sec.append(h);
+    const ul = document.createElement('ul');
+    for (const [k, text] of items){
+      if (k === 0) continue;
+      const li = document.createElement('li');
+      const b = document.createElement('b'); b.textContent = k == null ? '' : fmt(k);
+      const p = document.createElement('span'); p.textContent = text;
+      li.append(b, p); ul.append(li);
+    }
+    sec.append(ul); box.append(sec);
+  }
+}
+
+function snap(){ H?.snapshot?.(() => ({status:state.status, type:state.type, focus:state.focus, view:state.view, colour:state.colour, q:tstate.q})); }
+function pressed(seg, v){ [...$(seg).children].forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v))); }
+function update(){ tstate.page = 0; panels(); draw(); mapNote(); renderTable(); drawTS(); snap(); }
+function segment(seg, key, after){
+  $(seg).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state[key] = b.dataset.v; pressed(seg, b.dataset.v); if (after) after(); update(); });
+}
+segment('statusSeg', 'status');
+segment('viewSeg', 'view');
+segment('colourSeg', 'colour');
+$('typeSel').addEventListener('change', e => { state.type = e.target.value; update(); });
+fig.addEventListener('pointermove', showTip);
+fig.addEventListener('pointerdown', showTip);
+fig.addEventListener('pointerleave', () => tip.hidden = true);
+const ro = new ResizeObserver(() => draw()); ro.observe(fig);
+const mq = matchMedia('(prefers-color-scheme: dark)');
+const recolor = () => { if (!rows.length) return; readColors(); update(); };
+mq.addEventListener('change', recolor);
+const themeMo = new MutationObserver(recolor); themeMo.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+
+async function loadJSON(url, onBytes){
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  if (!res.body || !onBytes) return res.json();
+  const reader = res.body.getReader(), chunks = []; let n = 0;
+  for (;;){ const {done, value} = await reader.read(); if (done) break; chunks.push(value); n += value.length; onBytes(n); }
+  const buf = new Uint8Array(n); let o = 0; for (const c of chunks){ buf.set(c, o); o += c.length; }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+let typeCounts = new Map();
+const restored = new Promise(res => { if (!H?.ready) return res(H?.data || {}); setTimeout(() => res({}), 2000); try { H.ready(d => res(d || {})); } catch { res({}); } });
+Promise.all([loadJSON('platforms.json', n => { $('loading').textContent = `Loading platform data… ${(n / 1e6).toFixed(1)} MB`; }), loadJSON('land.json'), restored]).then(([data, topo, saved]) => {
+  rows = data.map(d => ({ref:d[0], lat:d[1], lon:d[2], country:d[3] || 'Unknown', type:d[4] || 'Unknown', status:d[5], networks:d[6], programme:d[7], agencies:d[8], last:d[9], pos:d[10], box:d[11], depl:d[12] || null, asean:ASEAN.has(d[3])}));
+  land = topojson.feature(topo, topo.objects.land);
+  rows.forEach(r => { r.lastD = r.last ? parseD(r.last) : null; r.deplBad = !r.depl ? null : r.depl === '1900-01-01' ? 'placeholder' : r.depl < '1800' ? 'impossible' : null; r.deplD = r.depl && !r.deplBad ? parseD(r.depl) : null; });
+  END = d3.max(rows, r => r.lastD);
+  const ops = rows.filter(r => r.status === 'OPERATIONAL');
+  const topC = d3.rollups(ops.filter(r => !r.asean), v => v.length, r => r.country).sort((a,b) => b[1]-a[1]).slice(0, 8).map(d => d[0]);
+  cats = [...topC, 'ASEAN members', 'Other'];
+  rows.forEach(r => r.cat = r.asean ? 'ASEAN members' : (topC.includes(r.country) ? r.country : 'Other'));
+  const topT = d3.rollups(ops, v => v.length, r => r.type).sort((a,b) => b[1]-a[1]).slice(0, 9).map(d => d[0]);
+  tcats = [...topT, 'Other types'];
+  rows.forEach(r => { const k = topT.indexOf(r.type); r.tcat = k < 0 ? 9 : k; });
+  const share = Math.round(100 * ops.filter(r => r.country === 'United States').length / (ops.length || 1));
+  $('usShare').textContent = share >= 64 && share <= 68 ? 'two-thirds' : share + '%';
+  $('aseanLede').textContent = fmt(ops.filter(r => r.asean).length);
+  $('noPos').textContent = `${fmt(NO_POS)} platforms worldwide`;
+  const sc = d3.rollup(rows, v => v.length, r => r.status);
+  for (const b of $('statusSeg').children) b.querySelector('small').textContent = fmt(b.dataset.v === 'all' ? rows.length : (sc.get(b.dataset.v) || 0));
+  typeCounts = new Map(d3.rollups(rows, v => v.length, r => r.type).sort((a,b) => b[1]-a[1]));
+  $('typeSel').append(...[...typeCounts].map(([t,n]) => { const o = document.createElement('option'); o.value = t; o.textContent = `${t} (${fmt(n)})`; return o; }));
+  if (saved.status && (saved.status === 'all' || SL[saved.status])) state.status = saved.status;
+  if (saved.type && (saved.type === 'all' || typeCounts.has(saved.type))) state.type = saved.type;
+  if (saved.view === 'asean' || saved.view === 'region') state.view = saved.view;
+  if (['date','depl','country','type'].includes(saved.colour)) state.colour = saved.colour;
+  if (saved.focus && cats.includes(saved.focus)) state.focus = saved.focus;
+  if (typeof saved.q === 'string'){ tstate.q = saved.q; $('tq').value = saved.q; }
+  pressed('statusSeg', state.status); pressed('viewSeg', state.view); pressed('colourSeg', state.colour);
+  $('typeSel').value = state.type;
+  $('loading').remove();
+  readColors(); update(); renderErrors();
+}).catch(err => { $('loading').textContent = 'The map data could not be loaded: ' + err.message; });
+}
+</script>
+
+</body></html>
