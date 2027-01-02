@@ -130,8 +130,8 @@ input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(-
 .pager button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:6px 12px;min-height:38px;cursor:pointer}
 .pager-top{margin:0 0 10px}
 .pager button:disabled{opacity:.4;cursor:default}
-.fig.ts.top,.fig.ts.mid{height:150px}.fig.ts.bot{height:172px}
-.fig.ts .plab{font-weight:600;fill:var(--ink)}
+.fig.ts.top,.fig.ts.mid{height:172px}.fig.ts.bot{height:194px}
+.fig.ts .plab{font-weight:600;font-size:13px;fill:var(--ink)}
 .fig.ts{aspect-ratio:auto;min-height:0;background:transparent;border-radius:0;overflow:visible}
 .ts svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ts svg text{font:13px "IBM Plex Sans",system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
@@ -899,7 +899,7 @@ function drawBars(c, ymaxShared, countOnly){
   const tot = c.bins.map(b => b.op + b.ina + b.clo + b.pl);
   if (countOnly) return tot;
   const ymax = ymaxShared;
-  const m = {t:20, r:8, b:isEnd ? 26 : 4, l:46};
+  const m = {t:42, r:8, b:isEnd ? 26 : 4, l:46}; // the taller top leaves a gap above each panel's title
   c.x = d3.scaleBand(bins.map(w => +w), [m.l, W - m.r]).padding(bins.length > 150 ? .05 : .18);
   const y = d3.scaleLinear([0, ymax], [H_ - m.b, m.t]).nice();
   const ytop = y.domain()[1];
@@ -921,7 +921,7 @@ function drawBars(c, ymaxShared, countOnly){
     if (tot[i] > ytop) s += `<line x1="${x - 2}" x2="${x + bw + 2}" y1="${m.t + 4}" y2="${m.t}" stroke="var(--bg)" stroke-width="3"/><text class="v" x="${Math.min(x + bw, W - m.r)}" y="${m.t - 8}" text-anchor="end">${fmt(tot[i])}</text>`;
   });
   s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/>`;
-  s += `<text class="plab" x="${m.l + 6}" y="${m.t - 6}" text-anchor="start">${isEnd ? 'Ending date' : isDepl ? 'Deployment date' : 'Last report'}</text>`;
+  s += `<text class="plab" x="${m.l + 6}" y="${m.t - 9}" text-anchor="start">${isEnd ? 'Ending date' : isDepl ? 'Deployment date' : 'Last report'}</text>`;
   svg.innerHTML = s;
   return {unit, first, lastShown: lastBin > END ? END : lastBin, partial: stop > END, out};
 }
