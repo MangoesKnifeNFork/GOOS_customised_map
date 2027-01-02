@@ -130,7 +130,7 @@ input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(-
 .pager button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:6px 12px;min-height:38px;cursor:pointer}
 .pager-top{margin:0 0 10px}
 .pager button:disabled{opacity:.4;cursor:default}
-.fig.ts.top{height:150px}.fig.ts.bot{height:176px}
+.fig.ts.top,.fig.ts.mid{height:150px}.fig.ts.bot{height:172px}
 .fig.ts .plab{font-weight:600;fill:var(--ink)}
 .fig.ts{aspect-ratio:auto;min-height:0;background:transparent;border-radius:0;overflow:visible}
 .ts svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -236,17 +236,18 @@ input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(-
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="tbar">
-    <div><h2>When platforms last reported and ended</h2><p id="tsSub">For the current filter.</p></div>
+    <div><h2>When platforms were deployed, last reported and ended</h2><p id="tsSub">For the current filter.</p></div>
     <div class="seg" role="group" aria-label="Vertical scale" id="tsSeg">
       <button data-v="full" aria-pressed="true">Full scale</button>
       <button data-v="zoom" aria-pressed="false">Clip the tallest bars</button>
     </div>
   </div>
   <p class="note" style="margin:0 0 8px"><span class="key"><i style="background:var(--bar)"></i>Operational</span><span class="key"><i style="background:var(--c9)"></i>Inactive</span><span class="key"><i style="background:var(--c7)"></i>Closed</span><span class="key"><i style="background:var(--c6)"></i>Registered, confirmed or probable</span></p>
-  <div class="fig ts top" id="tsFig"><svg id="ts" role="img" aria-label="Top panel: count of platforms by date of last report"></svg><div class="tip" id="tsTip" hidden></div></div>
+  <div class="fig ts top" id="tdFig"><svg id="td" role="img" aria-label="Top panel: count of platforms by deployment date"></svg><div class="tip" id="tdTip" hidden></div></div>
+  <div class="fig ts mid" id="tsFig"><svg id="ts" role="img" aria-label="Middle panel: count of platforms by date of last report"></svg><div class="tip" id="tsTip" hidden></div></div>
   <div class="fig ts bot" id="teFig"><svg id="te" role="img" aria-label="Bottom panel: count of platforms by ending date"></svg><div class="tip" id="teTip" hidden></div></div>
   <div class="tsnav">
-    <svg id="tsNav" role="img" aria-label="Overview of every year of last reports and ending dates; drag the highlighted window or its ends to choose the dates shown in both charts"></svg>
+    <svg id="tsNav" role="img" aria-label="Overview of every year of deployments, last reports and ending dates; drag the highlighted window or its ends to choose the dates shown in both charts"></svg>
     <div class="tsbar"><span>Dates shown: <b id="tsRange"></b></span>
       <span class="tsbtns"><button type="button" class="dl" id="tsYearBtn">Last 12 months</button><button type="button" class="dl" id="tsAllBtn">All dates</button></span></div>
   </div>
@@ -842,6 +843,7 @@ const tsState = {zoom:false, range:null};  // range: [Date, Date] chosen with th
 let tsAll = [];  // filtered platforms, for the current map filters
 // The two charts share the strip, the dates and the scale buttons; each has its own bars, axis and hover box.
 const CH = {
+  depl: {key:'deplD', svg:'td', fig:'tdFig', tip:'tdTip', bins:[], x:null, unit:'week'},
   last: {key:'lastD', svg:'ts', fig:'tsFig', tip:'tsTip', bins:[], x:null, unit:'week'},
   end:  {key:'endD',  svg:'te', fig:'teFig', tip:'teTip', bins:[], x:null, unit:'week'},
 };
@@ -856,20 +858,23 @@ const TS_IV = {week: d3.utcMonday, month: d3.utcMonth, year: d3.utcYear};
 function drawTS(){ if (!END) return; tsData(); drawTSMain(); drawTSNav(); }
 function tsData(){ let f = filtered(); if (state.focus) f = f.filter(r => r.cat === state.focus); tsAll = f; }
 function drawTSMain(){
-  const A = drawBars(CH.last), B = drawBars(CH.end);
+  const tots = [CH.depl, CH.last, CH.end].flatMap(c => drawBars(c, null, true)).sort((a, b) => b - a);
+  const ymax = tsState.zoom ? Math.max(5, Math.ceil((tots[3] || 1) * 1.25)) : Math.max(1, tots[0] || 1);  // shared by all panels
+  const P = drawBars(CH.depl, ymax), A = drawBars(CH.last, ymax), B = drawBars(CH.end, ymax);
   const unitWord = {week:'week (weeks start Monday)', month:'month', year:'year'}[A.unit];
-  let t = `Each bar counts platforms whose last report (top) or ending date (bottom) fell in that ${unitWord}. Showing ${fmtDay(A.first)} to ${fmtDay(A.lastShown)}. `
+  let t = `Each bar counts platforms whose deployment date (top), last report (middle) or ending date (bottom) fell in that ${unitWord}. Showing ${fmtDay(A.first)} to ${fmtDay(A.lastShown)}. `
     + (A.partial ? `The final ${A.unit} runs only to ${fmtDay(END)}, the retrieval date. ` : '')
-    + 'Ending dates are set almost only on closed platforms. ';
+    + 'Deployment dates of registered, confirmed and probable platforms are planned dates. Ending dates are set almost only on closed platforms. ';
   const no = [];
-  if (A.out.length) no.push(`top, ${A.out.join(', ')}`);
+  if (P.out.length) no.push(`top, ${P.out.join(', ')}`);
+  if (A.out.length) no.push(`middle, ${A.out.join(', ')}`);
   if (!HAS_END) no.push('bottom, every platform, because the data file on this page has no ending dates yet');
   else if (B.out.length) no.push(`bottom, ${B.out.join(', ')}`);
   t += no.length ? `Not shown: ${no.join('; ')}.` : 'Every platform with a date is shown.';
-  t += ' To change the dates of both panels, drag the ends of the highlighted window in the strip under the panels, or drag its middle to move it. The strip shows every year: last reports as a grey shape and ending dates as a line.';
+  t += ' To change the dates of all three panels, drag the ends of the highlighted window in the strip under the panels, or drag its middle to move it. The strip shows every year: last reports as a grey shape, ending dates as a plain line and deployment dates as a coloured line.';
   $('tsNote').textContent = t;
 }
-function drawBars(c){
+function drawBars(c, ymaxShared, countOnly){
   const box = $(c.fig), svg = $(c.svg), W = box.clientWidth, H_ = box.clientHeight;
   const [ext0, ext1] = tsExtent();
   let [a, b] = tsState.range || tsDefault(); a = a < ext0 ? ext0 : a; b = b > ext1 ? ext1 : b;
@@ -878,21 +883,22 @@ function drawBars(c){
   const bins = iv.range(first, stop);
   const idx = new Map(bins.map((w,i) => [+w, i]));
   c.bins = bins.map(w => ({w, op:0, ina:0, clo:0, pl:0})); c.unit = unit;
-  const k = c.key; let none = 0, earlier = 0, later = 0;
+  const k = c.key, cut = stop > END ? d3.utcDay.offset(END, 1) : stop; let none = 0, earlier = 0, later = 0;
   for (const r of tsAll){
     if (!r[k]){ none++; continue; }
     if (r[k] < first){ earlier++; continue; }
-    if (r[k] >= stop){ later++; continue; }
+    if (r[k] >= cut){ later++; continue; }  // includes planned deployment dates after the retrieval date
     const i = idx.get(+iv.floor(r[k])); if (i != null) c.bins[i][seriesOf(r.status)]++;
   }
   const lastBin = d3.utcDay.offset(iv.offset(bins[bins.length - 1] || first, 1), -1);
-  const isEnd = c === CH.end, what = isEnd ? 'ending date' : 'last report';  // the bottom panel carries the shared date axis
+  const isEnd = c === CH.end, isDepl = c === CH.depl, what = isEnd ? 'ending date' : isDepl ? 'deployment date' : 'last report';  // the bottom panel carries the shared date axis
   const out = [];
-  if (none) out.push(isEnd ? `${fmt(none)} with no ending date` : `${fmt(none)} that never had a last reported date`);
+  if (none) out.push(isEnd ? `${fmt(none)} with no ending date` : isDepl ? `${fmt(none)} with no valid deployment date` : `${fmt(none)} that never had a last reported date`);
   if (earlier) out.push(`${fmt(earlier)} whose ${what} was before ${fmtDay(first)}`);
-  if (later) out.push(`${fmt(later)} whose ${what} was after ${fmtDay(lastBin)}`);
-  const tot = c.bins.map(b => b.op + b.ina + b.clo + b.pl), sorted = [...tot].sort((a,b) => b - a);
-  const ymax = tsState.zoom ? Math.max(5, Math.ceil((sorted[3] || 1) * 1.25)) : Math.max(1, sorted[0] || 1);
+  if (later) out.push(`${fmt(later)} whose ${what} was after ${fmtDay(lastBin > END ? END : lastBin)}`);
+  const tot = c.bins.map(b => b.op + b.ina + b.clo + b.pl);
+  if (countOnly) return tot;
+  const ymax = ymaxShared;
   const m = {t:20, r:8, b:isEnd ? 26 : 4, l:46};
   c.x = d3.scaleBand(bins.map(w => +w), [m.l, W - m.r]).padding(bins.length > 150 ? .05 : .18);
   const y = d3.scaleLinear([0, ymax], [H_ - m.b, m.t]).nice();
@@ -915,7 +921,7 @@ function drawBars(c){
     if (tot[i] > ytop) s += `<line x1="${x - 2}" x2="${x + bw + 2}" y1="${m.t + 4}" y2="${m.t}" stroke="var(--bg)" stroke-width="3"/><text class="v" x="${Math.min(x + bw, W - m.r)}" y="${m.t - 8}" text-anchor="end">${fmt(tot[i])}</text>`;
   });
   s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/>`;
-  s += `<text class="plab" x="${m.l + 6}" y="${m.t - 6}" text-anchor="start">${isEnd ? 'Ending date' : 'Last report'}</text>`;
+  s += `<text class="plab" x="${m.l + 6}" y="${m.t - 6}" text-anchor="start">${isEnd ? 'Ending date' : isDepl ? 'Deployment date' : 'Last report'}</text>`;
   svg.innerHTML = s;
   return {unit, first, lastShown: lastBin > END ? END : lastBin, partial: stop > END, out};
 }
@@ -925,15 +931,17 @@ function drawTSNav(){
   const svgEl = $('tsNav'), W = svgEl.clientWidth || $('tsFig').clientWidth, H = 64, m = {l:46, r:8, t:4, b:20};
   const [e0, e1] = tsExtent();
   tsNavX = d3.scaleUtc([e0, e1], [m.l, W - m.r]);
-  const months = d3.utcMonth.range(e0, e1), mi = new Map(months.map((d,i) => [+d, i])), cnt = months.map(() => 0), cntE = months.map(() => 0);
+  const months = d3.utcMonth.range(e0, e1), mi = new Map(months.map((d,i) => [+d, i])), cnt = months.map(() => 0), cntE = months.map(() => 0), cntD = months.map(() => 0);
   for (const r of tsAll){
     if (r.lastD){ const i = mi.get(+d3.utcMonth.floor(r.lastD)); if (i != null) cnt[i]++; }
     if (r.endD){ const i = mi.get(+d3.utcMonth.floor(r.endD)); if (i != null) cntE[i]++; }
+    if (r.deplD){ const i = mi.get(+d3.utcMonth.floor(r.deplD)); if (i != null) cntD[i]++; }
   }
   // Shape only, no numbers are read from it: heights are compressed (square root) and the busiest few months are capped,
   // so one spike near the retrieval date does not flatten every earlier year. Each series has its own height scale.
   const yS = d3.scaleSqrt([0, d3.quantile(cnt.filter(Boolean), .97) || 1], [H - m.b, m.t]).clamp(true);
   const yE = d3.scaleSqrt([0, d3.quantile(cntE.filter(Boolean), .97) || 1], [H - m.b, m.t]).clamp(true);
+  const yD = d3.scaleSqrt([0, d3.quantile(cntD.filter(Boolean), .97) || 1], [H - m.b, m.t]).clamp(true);
   const svg = d3.select(svgEl).attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
   svg.selectAll('*').remove();
   svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'var(--panel)');
@@ -941,6 +949,8 @@ function drawTSNav(){
     .attr('d', months.map((d,i) => { const x0 = tsNavX(d), x1 = tsNavX(d3.utcMonth.offset(d, 1)), yy = yS(cnt[i]); return cnt[i] ? `M${x0},${H - m.b}V${yy}H${x1}V${H - m.b}Z` : ''; }).join(''));
   if (cntE.some(Boolean)) svg.append('path').attr('fill', 'none').attr('stroke', 'var(--ink)').attr('stroke-width', 1.2).attr('opacity', .8)
     .attr('d', d3.line().x((d,i) => tsNavX(d3.utcDay.offset(months[i], 15))).y(d => yE(d)).curve(d3.curveStepAfter)(cntE));
+  if (cntD.some(Boolean)) svg.append('path').attr('fill', 'none').attr('stroke', 'var(--c6)').attr('stroke-width', 1.2).attr('opacity', .9)
+    .attr('d', d3.line().x((d,i) => tsNavX(d3.utcDay.offset(months[i], 15))).y(d => yD(d)).curve(d3.curveStepAfter)(cntD));
   const yrs = tsNavX.ticks(d3.utcYear.every(W < 600 ? 10 : 5));
   const ax = svg.append('g');
   for (const t of yrs){ ax.append('line').attr('x1', tsNavX(t)).attr('x2', tsNavX(t)).attr('y1', H - m.b).attr('y2', H - m.b + 4).attr('stroke', 'var(--muted)');
@@ -975,7 +985,7 @@ function tsTip(c, ev){
   tip2.style.left = Math.min(Math.max(4, x + 10), rect.width - tw - 4) + 'px';
   tip2.style.top = '28px';
 }
-for (const c of [CH.last, CH.end]){
+for (const c of [CH.depl, CH.last, CH.end]){
   $(c.fig).addEventListener('pointermove', ev => tsTip(c, ev));
   $(c.fig).addEventListener('pointerdown', ev => tsTip(c, ev));
   $(c.fig).addEventListener('pointerleave', () => $(c.tip).hidden = true);
