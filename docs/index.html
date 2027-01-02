@@ -679,7 +679,7 @@ async function exportPNG(){
       if (x && x + w > IW){ rowsL.push([]); x = 0; }
       rowsL[rowsL.length - 1].push({...it, x}); x += w;
     }
-    const foot = `Source: OceanOPS (www.ocean-ops.org), data retrieved ${RETRIEVED}. Each point is a platform's last reported position, or its deployment position if it has never reported; ${fmt(NO_POS)} platforms worldwide have no position and are not shown.`
+    const foot = `Source: OceanOPS (www.ocean-ops.org), data retrieved ${RETRIEVED}. Each point is a platform's last reported position, or its deployment position if it has never reported. ${noPosLine()} It is unknown whether any of them are in the region shown.`
       + (state.status === 'all' ? ' Operational platforms are drawn more strongly than other statuses.' : '')
       + (isDateMode() ? ' The colour scale starts at the oldest 2% of dates for this status filter; anything older is the same red.' : '')
       + (state.view === 'asean' ? ' Platforms outside the zoomed view are not counted.' : '');
