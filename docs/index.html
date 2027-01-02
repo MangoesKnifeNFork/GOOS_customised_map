@@ -888,7 +888,7 @@ function drawBars(c){
   const lastBin = d3.utcDay.offset(iv.offset(bins[bins.length - 1] || first, 1), -1);
   const isEnd = c === CH.end, what = isEnd ? 'ending date' : 'last report';  // the bottom panel carries the shared date axis
   const out = [];
-  if (none) out.push(isEnd ? `${fmt(none)} with no ending date` : `${fmt(none)} that never reported`);
+  if (none) out.push(isEnd ? `${fmt(none)} with no ending date` : `${fmt(none)} that never had a last reported date`);
   if (earlier) out.push(`${fmt(earlier)} whose ${what} was before ${fmtDay(first)}`);
   if (later) out.push(`${fmt(later)} whose ${what} was after ${fmtDay(lastBin)}`);
   const tot = c.bins.map(b => b.op + b.ina + b.clo + b.pl), sorted = [...tot].sort((a,b) => b - a);
